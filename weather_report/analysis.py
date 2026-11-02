@@ -166,3 +166,62 @@ def heavy_rain_days_per_year(df, threshold=20):
     """
     is_heavy = df["precipitation_sum"] >= threshold
     return is_heavy.groupby(df["time"].dt.year).sum()
+
+
+def annual_precipitation(df):
+    """
+    Compute the total precipitation of each year.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data with ``time`` and ``precipitation_sum`` columns.
+
+    Returns
+    -------
+    pandas.Series
+        Total precipitation in millimetres, indexed by year.
+    """
+    return df["precipitation_sum"].groupby(df["time"].dt.year).sum()
+
+
+def dry_days_per_year(df, threshold=1):
+    """
+    Count the days per year with precipitation below a threshold.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data with ``time`` and ``precipitation_sum`` columns.
+    threshold : float
+        Daily precipitation in millimetres below which a day counts as dry.
+
+    Returns
+    -------
+    pandas.Series
+        Number of dry days, indexed by year.
+    """
+    is_dry = df["precipitation_sum"] < threshold
+    return is_dry.groupby(df["time"].dt.year).sum()
+
+
+def continentality(df):
+    """
+    Compute the yearly range between the warmest and the coldest month.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data, as accepted by ``annual_mean_temperature``.
+
+    Returns
+    -------
+    pandas.Series
+        Difference in degrees Celsius between the mean temperature of the
+        warmest and of the coldest month, indexed by year.
+    """
+    daily_mean = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
+    year = df["time"].dt.year
+    month = df["time"].dt.month
+    monthly = daily_mean.groupby([year, month]).mean().unstack()
+    return monthly.max(axis=1) - monthly.min(axis=1)
