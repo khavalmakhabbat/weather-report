@@ -10,6 +10,7 @@ DAILY_VARIABLES = ["temperature_2m_max", "temperature_2m_min", "precipitation_su
 START_DATE = "1991-01-01"
 END_DATE = "2025-12-31"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 CITIES = {
     "Milan": (45.4642, 9.1900),
@@ -95,3 +96,25 @@ def load_city_weather(city):
     DATA_DIR.mkdir(exist_ok=True)
     df.to_csv(path, index=False)
     return df
+
+
+def save_summary(summary, filename="summary.csv"):
+    """
+    Save a summary table as a CSV file in the results directory.
+
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        Table to save, with the city names as index.
+    filename : str
+        Name of the output file.
+
+    Returns
+    -------
+    pathlib.Path
+        Path of the saved file.
+    """
+    RESULTS_DIR.mkdir(exist_ok=True)
+    path = RESULTS_DIR / filename
+    summary.to_csv(path)
+    return path

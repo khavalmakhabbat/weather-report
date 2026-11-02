@@ -1,5 +1,6 @@
 """Compute climate statistics from daily weather data."""
 
+import pandas as pd
 from scipy import stats
 
 SEASONS = {
@@ -225,3 +226,62 @@ def continentality(df):
     month = df["time"].dt.month
     monthly = daily_mean.groupby([year, month]).mean().unstack()
     return monthly.max(axis=1) - monthly.min(axis=1)
+
+
+def summarize_city(df):
+    """
+    Collect the main climate indicators of one city in a single row.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data of one city.
+
+    Returns
+    -------
+    pandas.Series
+        Trends in units per decade (warming for the whole year and for each
+        season, hot, frost, heavy rain and dry days, annual precipitation)
+        and the mean continentality in degrees Celsius.
+    """
+    summary = {}
+
+    slope, p_value = linear_trend(temperature_anomalies(df))
+    summary["warming_per_decade"] = slope
+    summary["warming_p_value"] = p_value
+
+    seasonal = seasonal_mean_temperature(df)
+    for season in seasonal.columns:
+        summary[f"{season.lower()}_warming_per_decade"] = linear_trend(
+            seasonal[season]
+        )[0]
+
+    indicators = {
+        "hot_days": hot_days_per_year,
+        "frost_days": frost_days_per_year,
+        "heavy_rain_days": heavy_rain_days_per_year,
+        "dry_days": dry_days_per_year,
+        "precipitation_mm": annual_precipitation,
+    }
+    for name, function in indicators.items():
+        summary[f"{name}_per_decade"] = linear_trend(function(df))[0]
+
+    summary["continentality_mean"] = continentality(df).mean()
+    return pd.Series(summary)
+
+
+def summarize_cities(weather):
+    """
+    Build the summary table with one row per city.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per city, one column per indicator.
+    """
+    return pd.DataFrame({city: summarize_city(df) for city, df in weather.items()}).T
