@@ -58,3 +58,40 @@ def fetch_weather_data(latitude, longitude, start_date=START_DATE, end_date=END_
     df = pd.DataFrame(data["daily"])
     df["time"] = pd.to_datetime(df["time"])
     return df
+
+
+def load_city_weather(city):
+    """
+    Load daily weather data for one city, using a local CSV cache.
+
+    If ``data/<city>.csv`` exists it is read from disk; otherwise the data
+    is downloaded from Open-Meteo and saved there first.
+
+    Parameters
+    ----------
+    city : str
+        Name of the city, one of the keys of ``CITIES``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per day, with a ``time`` column and the weather variables.
+
+    Raises
+    ------
+    ValueError
+        If the city is not in ``CITIES``.
+    """
+    if city not in CITIES:
+        raise ValueError(f"Unknown city '{city}'. Choose from: {list(CITIES)}")
+
+    path = DATA_DIR / f"{city.lower()}.csv"
+
+    if path.exists():
+        return pd.read_csv(path, parse_dates=["time"])
+
+    latitude, longitude = CITIES[city]
+    df = fetch_weather_data(latitude, longitude)
+    DATA_DIR.mkdir(exist_ok=True)
+    df.to_csv(path, index=False)
+    return df
