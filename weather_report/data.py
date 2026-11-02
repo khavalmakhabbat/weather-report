@@ -9,7 +9,7 @@ API_URL = "https://archive-api.open-meteo.com/v1/archive"
 DAILY_VARIABLES = ["temperature_2m_max", "temperature_2m_min", "precipitation_sum"]
 START_DATE = "1991-01-01"
 END_DATE = "2025-12-31"
-DATA_DIR = Path("data")
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 CITIES = {
     "Milan": (45.4642, 9.1900),
