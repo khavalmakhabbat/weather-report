@@ -2,6 +2,21 @@
 
 from scipy import stats
 
+SEASONS = {
+    12: "Winter",
+    1: "Winter",
+    2: "Winter",
+    3: "Spring",
+    4: "Spring",
+    5: "Spring",
+    6: "Summer",
+    7: "Summer",
+    8: "Summer",
+    9: "Autumn",
+    10: "Autumn",
+    11: "Autumn",
+}
+
 
 def annual_mean_temperature(df):
     """
@@ -63,3 +78,30 @@ def linear_trend(series):
     """
     result = stats.linregress(series.index, series.values)
     return result.slope * 10, result.pvalue
+
+
+def seasonal_mean_temperature(df):
+    """
+    Compute the mean temperature of each season of each year.
+
+    Winter of year Y is December of year Y-1 plus January and February of
+    year Y. Incomplete winters at the edges of the data are dropped, so the
+    result covers 1992-2025.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data, as accepted by ``annual_mean_temperature``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Mean temperature in degrees Celsius, indexed by year, with one
+        column per season (Winter, Spring, Summer, Autumn).
+    """
+    daily_mean = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
+    month = df["time"].dt.month
+    season = month.map(SEASONS).rename("season")
+    season_year = (df["time"].dt.year + (month == 12)).rename("year")
+    table = daily_mean.groupby([season_year, season]).mean().unstack()
+    return table.loc[1992:2025, ["Winter", "Spring", "Summer", "Autumn"]]
