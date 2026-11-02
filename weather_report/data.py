@@ -17,3 +17,44 @@ CITIES = {
     "Lisbon": (38.7223, -9.1393),
     "Dubai": (25.2048, 55.2708),
 }
+
+
+def fetch_weather_data(latitude, longitude, start_date=START_DATE, end_date=END_DATE):
+    """
+    Download daily weather data for one location from Open-Meteo.
+
+    Parameters
+    ----------
+    latitude, longitude : float
+        Coordinates of the location.
+    start_date, end_date : str
+        Period to download, in ``YYYY-MM-DD`` format.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per day, with a ``time`` column and one column for each
+        variable in ``DAILY_VARIABLES``.
+
+    Raises
+    ------
+    RuntimeError
+        If the API does not answer with status code 200.
+    """
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "start_date": start_date,
+        "end_date": end_date,
+        "daily": ",".join(DAILY_VARIABLES),
+        "timezone": "auto",
+    }
+
+    response = requests.get(API_URL, params=params, timeout=30)
+    if response.status_code != 200:
+        raise RuntimeError(f"Open-Meteo request failed: {response.status_code}")
+
+    data = response.json()
+    df = pd.DataFrame(data["daily"])
+    df["time"] = pd.to_datetime(df["time"])
+    return df
