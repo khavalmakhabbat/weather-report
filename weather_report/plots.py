@@ -58,3 +58,78 @@ def plot_seasonal_warming(summary):
     ax.tick_params(axis="x", rotation=0)
     plt.close(fig)
     return fig
+
+
+def plot_warming_stripes(weather):
+    """
+    Plot the temperature anomalies of each city as colored stripes.
+
+    Each stripe is one year: blue for colder and red for warmer than the
+    1991-2020 average. All cities share the same color scale.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one row of stripes per city.
+    """
+    fig, axes = plt.subplots(
+        len(weather), 1, figsize=(10, 1.6 * len(weather)), squeeze=False
+    )
+    axes = axes[:, 0]
+    for ax, (city, df) in zip(axes, weather.items()):
+        anomalies = temperature_anomalies(df)
+        image = ax.imshow(
+            [anomalies.values],
+            aspect="auto",
+            cmap="RdBu_r",
+            vmin=-2,
+            vmax=2,
+            extent=(anomalies.index[0] - 0.5, anomalies.index[-1] + 0.5, 0, 1),
+        )
+        ax.set_yticks([])
+        ax.set_ylabel(city, rotation=0, ha="right", va="center")
+    for ax in axes[:-1]:
+        ax.set_xticks([])
+    fig.colorbar(image, ax=list(axes), label="Anomaly (°C)")
+    axes[0].set_title("Warming stripes, 1991-2025")
+    plt.close(fig)
+    return fig
+
+
+def plot_yearly_counts(weather, count_function, title, ylabel, **kwargs):
+    """
+    Plot a yearly count (e.g. hot days) for several cities.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+    count_function : callable
+        Function returning a yearly count from daily data, for example
+        ``hot_days_per_year``.
+    title : str
+        Title of the plot.
+    ylabel : str
+        Label of the vertical axis.
+    **kwargs
+        Extra arguments passed to ``count_function`` (e.g. ``threshold``).
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(count_function(df, **kwargs), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend()
+    plt.close(fig)
+    return fig
