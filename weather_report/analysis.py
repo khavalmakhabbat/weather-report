@@ -105,3 +105,64 @@ def seasonal_mean_temperature(df):
     season_year = (df["time"].dt.year + (month == 12)).rename("year")
     table = daily_mean.groupby([season_year, season]).mean().unstack()
     return table.loc[1992:2025, ["Winter", "Spring", "Summer", "Autumn"]]
+
+
+def hot_days_per_year(df, threshold=30):
+    """
+    Count the days per year with a maximum temperature above a threshold.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data with ``time`` and ``temperature_2m_max`` columns.
+    threshold : float
+        Temperature in degrees Celsius above which a day counts as hot.
+
+    Returns
+    -------
+    pandas.Series
+        Number of hot days, indexed by year.
+    """
+    is_hot = df["temperature_2m_max"] > threshold
+    return is_hot.groupby(df["time"].dt.year).sum()
+
+
+def frost_days_per_year(df, threshold=0):
+    """
+    Count the days per year with a minimum temperature below a threshold.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data with ``time`` and ``temperature_2m_min`` columns.
+    threshold : float
+        Temperature in degrees Celsius below which a day counts as frost.
+
+    Returns
+    -------
+    pandas.Series
+        Number of frost days, indexed by year.
+    """
+    is_frost = df["temperature_2m_min"] < threshold
+    return is_frost.groupby(df["time"].dt.year).sum()
+
+
+def heavy_rain_days_per_year(df, threshold=20):
+    """
+    Count the days per year with precipitation of at least a threshold.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data with ``time`` and ``precipitation_sum`` columns.
+    threshold : float
+        Daily precipitation in millimetres from which a day counts as
+        heavy rain.
+
+    Returns
+    -------
+    pandas.Series
+        Number of heavy rain days, indexed by year.
+    """
+    is_heavy = df["precipitation_sum"] >= threshold
+    return is_heavy.groupby(df["time"].dt.year).sum()
