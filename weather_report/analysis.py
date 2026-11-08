@@ -285,3 +285,32 @@ def summarize_cities(weather):
         One row per city, one column per indicator.
     """
     return pd.DataFrame({city: summarize_city(df) for city, df in weather.items()}).T
+
+
+def monthly_anomalies(df, baseline_start=1991, baseline_end=2020):
+    """
+    Compute the temperature anomaly of each month of each year.
+
+    Each month is compared with the average of the same calendar month
+    in the baseline period (for example, every January with the mean
+    January of 1991-2020).
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data, as accepted by ``annual_mean_temperature``.
+    baseline_start, baseline_end : int
+        First and last year of the baseline period (inclusive).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Anomalies in degrees Celsius, with years as rows and months
+        (1-12) as columns.
+    """
+    daily_mean = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
+    year = df["time"].dt.year
+    month = df["time"].dt.month
+    monthly = daily_mean.groupby([year, month]).mean().unstack()
+    baseline = monthly.loc[baseline_start:baseline_end].mean()
+    return monthly - baseline

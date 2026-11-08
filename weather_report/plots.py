@@ -1,8 +1,22 @@
 """Plotting functions for the climate analysis."""
 
 import matplotlib.pyplot as plt
+from weather_report.analysis import monthly_anomalies, temperature_anomalies
 
-from weather_report.analysis import temperature_anomalies
+MONTH_NAMES = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+]
 
 
 def plot_anomalies(weather):
@@ -131,5 +145,43 @@ def plot_yearly_counts(weather, count_function, title, ylabel, **kwargs):
     ax.set_ylabel(ylabel)
     ax.set_title(title)
     ax.legend()
+    plt.close(fig)
+    return fig
+
+
+def plot_monthly_heatmap(df, city):
+    """
+    Plot the monthly temperature anomalies of one city as a heatmap.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data of the city.
+    city : str
+        City name, used in the title.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Heatmap with years on the horizontal axis and months on the
+        vertical axis.
+    """
+    anomalies = monthly_anomalies(df)
+    years = anomalies.index
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    image = ax.imshow(
+        anomalies.T.values,
+        aspect="auto",
+        cmap="RdBu_r",
+        vmin=-6,
+        vmax=6,
+        extent=(years[0] - 0.5, years[-1] + 0.5, 12.5, 0.5),
+    )
+    ax.set_yticks(range(1, 13))
+    ax.set_yticklabels(MONTH_NAMES)
+    ax.set_xlabel("Year")
+    ax.set_title(f"Monthly temperature anomalies, {city}")
+    fig.colorbar(image, ax=ax, label="Anomaly vs 1991-2020 (°C)")
     plt.close(fig)
     return fig
