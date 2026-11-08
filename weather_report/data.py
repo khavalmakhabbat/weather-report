@@ -21,27 +21,6 @@ CITIES = {
 
 
 def fetch_weather_data(latitude, longitude, start_date=START_DATE, end_date=END_DATE):
-    """
-    Download daily weather data for one location from Open-Meteo.
-
-    Parameters
-    ----------
-    latitude, longitude : float
-        Coordinates of the location.
-    start_date, end_date : str
-        Period to download, in ``YYYY-MM-DD`` format.
-
-    Returns
-    -------
-    pandas.DataFrame
-        One row per day, with a ``time`` column and one column for each
-        variable in ``DAILY_VARIABLES``.
-
-    Raises
-    ------
-    RuntimeError
-        If the API does not answer with status code 200.
-    """
     params = {
         "latitude": latitude,
         "longitude": longitude,
@@ -61,28 +40,29 @@ def fetch_weather_data(latitude, longitude, start_date=START_DATE, end_date=END_
     return df
 
 
-def load_city_weather(city):
+def add_columns(df):
     """
-    Load daily weather data for one city, using a local CSV cache.
-
-    If ``data/<city>.csv`` exists it is read from disk; otherwise the data
-    is downloaded from Open-Meteo and saved there first.
+    Add the year, the month and the daily mean temperature to the daily data.
 
     Parameters
     ----------
-    city : str
-        Name of the city, one of the keys of ``CITIES``.
+    df : pandas.DataFrame
+        Daily weather data with ``time``, ``temperature_2m_max`` and
+        ``temperature_2m_min`` columns.
 
     Returns
     -------
     pandas.DataFrame
-        One row per day, with a ``time`` column and the weather variables.
-
-    Raises
-    ------
-    ValueError
-        If the city is not in ``CITIES``.
+        The same table with the extra columns ``year``, ``month`` and
+        ``temp_mean`` (the average of the daily maximum and minimum).
     """
+    df["year"] = df["time"].dt.year
+    df["month"] = df["time"].dt.month
+    df["temp_mean"] = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
+    return df
+
+
+def load_city_weather(city):
     if city not in CITIES:
         raise ValueError(f"Unknown city '{city}'. Choose from: {list(CITIES)}")
 
@@ -99,21 +79,6 @@ def load_city_weather(city):
 
 
 def save_summary(summary, filename="summary.csv"):
-    """
-    Save a summary table as a CSV file in the results directory.
-
-    Parameters
-    ----------
-    summary : pandas.DataFrame
-        Table to save, with the city names as index.
-    filename : str
-        Name of the output file.
-
-    Returns
-    -------
-    pathlib.Path
-        Path of the saved file.
-    """
     RESULTS_DIR.mkdir(exist_ok=True)
     path = RESULTS_DIR / filename
     summary.to_csv(path)
