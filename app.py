@@ -1,6 +1,7 @@
 """Streamlit dashboard for the climate analysis of four cities."""
 
 import streamlit as st
+
 from weather_report.analysis import hot_days_per_year, summarize_cities
 from weather_report.data import CITIES, load_city_weather
 from weather_report.plots import (
