@@ -37,8 +37,7 @@ def annual_mean_temperature(df):
     pandas.Series
         Mean temperature in degrees Celsius, indexed by year.
     """
-    daily_mean = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
-    return daily_mean.groupby(df["time"].dt.year).mean()
+    return df.groupby("year")["temp_mean"].mean()
 
 
 def temperature_anomalies(df, baseline_start=1991, baseline_end=2020):
