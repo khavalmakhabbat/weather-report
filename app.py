@@ -1,14 +1,14 @@
 """Streamlit dashboard for the climate analysis of four cities."""
 
 import streamlit as st
-
-from weather_report.analysis import summarize_cities
+from weather_report.analysis import hot_days_per_year, summarize_cities
 from weather_report.data import CITIES, load_city_weather
 from weather_report.plots import (
     plot_anomalies,
     plot_monthly_heatmap,
     plot_seasonal_warming,
     plot_warming_stripes,
+    plot_yearly_counts,
 )
 
 st.set_page_config(page_title="Climate dashboard", page_icon="🌡️", layout="wide")
@@ -51,7 +51,18 @@ st.header("Monthly anomalies")
 heatmap_city = st.selectbox("City", selected)
 st.pyplot(plot_monthly_heatmap(weather[heatmap_city], heatmap_city))
 
-# TODO (yours): hot days section with a slider for the threshold
+threshold = st.sidebar.slider("Hot day threshold (°C)", 25, 40, 30)
+
+st.header("Hot days")
+st.pyplot(
+    plot_yearly_counts(
+        weather,
+        hot_days_per_year,
+        title=___,
+        ylabel=___,
+        threshold=___,
+    )
+)
 
 if st.sidebar.checkbox("Show summary table"):
     st.header("Summary table")
