@@ -58,12 +58,11 @@ st.pyplot(
     plot_yearly_counts(
         weather,
         hot_days_per_year,
-        title=___,
-        ylabel=___,
-        threshold=___,
+        title=f"Days with maximum temperature above {threshold} °C",
+        ylabel="Days per year",
+        threshold=threshold,
     )
 )
-
 if st.sidebar.checkbox("Show summary table"):
     st.header("Summary table")
     st.dataframe(summary.round(2))
