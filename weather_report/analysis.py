@@ -114,8 +114,7 @@ def hot_days_per_year(df, threshold=30):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data with ``time`` and ``temperature_2m_max`` columns.
-    threshold : float
+        Daily weather data with year and temperature_2m_max columns.
         Temperature in degrees Celsius above which a day counts as hot.
 
     Returns
@@ -134,7 +133,7 @@ def frost_days_per_year(df, threshold=0):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data with ``time`` and ``temperature_2m_min`` columns.
+        Daily weather data with ``year`` and ``temperature_2m_min`` columns.
     threshold : float
         Temperature in degrees Celsius below which a day counts as frost.
 
@@ -154,7 +153,7 @@ def heavy_rain_days_per_year(df, threshold=20):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data with ``time`` and ``precipitation_sum`` columns.
+        Daily weather data with ``year`` and ``precipitation_sum`` columns.
     threshold : float
         Daily precipitation in millimetres from which a day counts as
         heavy rain.
@@ -175,7 +174,7 @@ def annual_precipitation(df):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data with ``time`` and ``precipitation_sum`` columns.
+        Daily weather data with ``year`` and ``precipitation_sum`` columns.
 
     Returns
     -------
@@ -192,7 +191,7 @@ def dry_days_per_year(df, threshold=1):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data with ``time`` and ``precipitation_sum`` columns.
+        Daily weather data with ``year`` and ``precipitation_sum`` columns.
     threshold : float
         Daily precipitation in millimetres below which a day counts as dry.
 
