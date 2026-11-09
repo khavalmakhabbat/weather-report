@@ -90,7 +90,8 @@ def seasonal_mean_temperature(df):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data, as accepted by ``annual_mean_temperature``.
+        Daily weather data with the ``year``, ``month`` and ``temp_mean``
+        columns.
 
     Returns
     -------
@@ -98,12 +99,14 @@ def seasonal_mean_temperature(df):
         Mean temperature in degrees Celsius, indexed by year, with one
         column per season (Winter, Spring, Summer, Autumn).
     """
-    daily_mean = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
-    month = df["time"].dt.month
-    season = month.map(SEASONS).rename("season")
-    season_year = (df["time"].dt.year + (month == 12)).rename("year")
-    table = daily_mean.groupby([season_year, season]).mean().unstack()
-    return table.loc[1992:2025, ["Winter", "Spring", "Summer", "Autumn"]]
+    season = df["month"].map(SEASONS)
+    season_year = df["year"] + (df["month"] == 12)
+
+    result = pd.DataFrame()
+    for name in ["Winter", "Spring", "Summer", "Autumn"]:
+        in_season = season == name
+        result[name] = df[in_season].groupby(season_year[in_season])["temp_mean"].mean()
+    return result.loc[1992:2025]
 
 
 def hot_days_per_year(df, threshold=30):
