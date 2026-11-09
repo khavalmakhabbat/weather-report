@@ -29,8 +29,7 @@ def annual_mean_temperature(df):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data with ``time``, ``temperature_2m_max`` and
-        ``temperature_2m_min`` columns.
+         Daily weather data with the ``year`` and ``temp_mean`` columns.
 
     Returns
     -------
