@@ -210,7 +210,8 @@ def continentality(df):
     Parameters
     ----------
     df : pandas.DataFrame
-        Daily weather data, as accepted by ``annual_mean_temperature``.
+        Daily weather data with the ``year``, ``month`` and ``temp_mean``
+        columns.
 
     Returns
     -------
@@ -218,11 +219,9 @@ def continentality(df):
         Difference in degrees Celsius between the mean temperature of the
         warmest and of the coldest month, indexed by year.
     """
-    daily_mean = (df["temperature_2m_max"] + df["temperature_2m_min"]) / 2
-    year = df["time"].dt.year
-    month = df["time"].dt.month
-    monthly = daily_mean.groupby([year, month]).mean().unstack()
-    return monthly.max(axis=1) - monthly.min(axis=1)
+    monthly = df.groupby(["year", "month"])["temp_mean"].mean().reset_index()
+    by_year = monthly.groupby("year")["temp_mean"]
+    return by_year.max() - by_year.min()
 
 
 def summarize_city(df):
