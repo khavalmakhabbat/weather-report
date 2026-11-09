@@ -124,7 +124,7 @@ def hot_days_per_year(df, threshold=30):
         Number of hot days, indexed by year.
     """
     is_hot = df["temperature_2m_max"] > threshold
-    return is_hot.groupby(df["time"].dt.year).sum()
+    return is_hot.groupby(df["year"]).sum()
 
 
 def frost_days_per_year(df, threshold=0):
@@ -144,7 +144,7 @@ def frost_days_per_year(df, threshold=0):
         Number of frost days, indexed by year.
     """
     is_frost = df["temperature_2m_min"] < threshold
-    return is_frost.groupby(df["time"].dt.year).sum()
+    return is_frost.groupby(df["year"]).sum()
 
 
 def heavy_rain_days_per_year(df, threshold=20):
@@ -165,7 +165,7 @@ def heavy_rain_days_per_year(df, threshold=20):
         Number of heavy rain days, indexed by year.
     """
     is_heavy = df["precipitation_sum"] >= threshold
-    return is_heavy.groupby(df["time"].dt.year).sum()
+    return is_heavy.groupby(df["year"]).sum()
 
 
 def annual_precipitation(df):
@@ -182,7 +182,7 @@ def annual_precipitation(df):
     pandas.Series
         Total precipitation in millimetres, indexed by year.
     """
-    return df["precipitation_sum"].groupby(df["time"].dt.year).sum()
+    return df.groupby("year")["precipitation_sum"].sum()
 
 
 def dry_days_per_year(df, threshold=1):
@@ -202,7 +202,7 @@ def dry_days_per_year(df, threshold=1):
         Number of dry days, indexed by year.
     """
     is_dry = df["precipitation_sum"] < threshold
-    return is_dry.groupby(df["time"].dt.year).sum()
+    return is_dry.groupby(df["year"]).sum()
 
 
 def continentality(df):
