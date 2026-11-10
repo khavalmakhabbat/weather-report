@@ -40,7 +40,8 @@ def fetch_weather_data(latitude, longitude, start_date=START_DATE, end_date=END_
     Raises
     ------
     RuntimeError
-        If the API does not answer with status code 200.
+        If the data cannot be downloaded: no connection, a timeout or an
+        error status from the server.
     """
     params = {
         "latitude": latitude,
@@ -51,9 +52,11 @@ def fetch_weather_data(latitude, longitude, start_date=START_DATE, end_date=END_
         "timezone": "auto",
     }
 
-    response = requests.get(API_URL, params=params, timeout=30)
-    if response.status_code != 200:
-        raise RuntimeError(f"Open-Meteo request failed: {response.status_code}")
+    try:
+        response = requests.get(API_URL, params=params, timeout=30)
+        response.raise_for_status()
+    except requests.exceptions.RequestException as error:
+        raise RuntimeError(f"Could not download the weather data: {error}")
 
     data = response.json()
     df = pd.DataFrame(data["daily"])
