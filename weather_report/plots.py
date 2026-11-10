@@ -1,7 +1,12 @@
 """Plotting functions for the climate analysis."""
 
 import matplotlib.pyplot as plt
-from weather_report.analysis import monthly_anomalies, temperature_anomalies
+
+from weather_report.analysis import (
+    hot_days_per_year,
+    monthly_anomalies,
+    temperature_anomalies,
+)
 
 MONTH_NAMES = [
     "Jan",
@@ -183,5 +188,61 @@ def plot_monthly_heatmap(df, city):
     ax.set_xlabel("Year")
     ax.set_title(f"Monthly temperature anomalies, {city}")
     fig.colorbar(image, ax=ax, label="Anomaly vs 1991-2020 (°C)")
+    plt.close(fig)
+    return fig
+
+
+def plot_anomaly_bars(df, city):
+    """
+    Plot the yearly temperature anomalies of one city as bars.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Daily weather data of the city.
+    city : str
+        City name, used in the title.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Red bars for years warmer than the 1991-2020 average, blue bars
+        for colder years.
+    """
+    anomalies = temperature_anomalies(df)
+    colors = ["red" if value > 0 else "blue" for value in anomalies]
+
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.bar(anomalies.index, anomalies.values, color=colors)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Anomaly vs 1991-2020 (°C)")
+    ax.set_title(f"Temperature anomalies, {city}")
+    plt.close(fig)
+    return fig
+
+
+def plot_hot_days(weather, threshold):
+    """
+    Plot the number of hot days per year for several cities.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+    threshold : float
+        Temperature in degrees Celsius above which a day counts as hot.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(hot_days_per_year(df, threshold), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Days per year")
+    ax.set_title(f"Days with maximum temperature above {threshold} °C")
+    ax.legend()
     plt.close(fig)
     return fig
