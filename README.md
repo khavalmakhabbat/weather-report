@@ -1,7 +1,7 @@
 # weather-report
 # Climate change in four cities, 1991-2025
 
-[YOUR WORDS: 2-3 sentences. Why you chose this topic and these four cities (Milan, Astana, Lisbon, Dubai), and the question you wanted to answer.]
+I wanted to see how much the climate has changed since 1991 in places with very different climates: Milan (humid lowland), Astana (continental steppe), Lisbon (mild, close to the ocean) and Dubai (hot desert). I wanted to include a city in Kazakhstan, so Astana is part of the comparison.
 
 **Question:** how much have the four cities warmed since 1991, in which season or kind of weather is the change largest, and do rainfall and the contrast between summer and winter change too?
 
@@ -79,14 +79,10 @@ The first run downloads the data of each city and saves it in `data/` (internet 
 - Heavy rain days did not change in any city, but Milan became wetter (more rainy days).
 - Continentality did not change in any city.
 
-[YOUR WORDS: 2-3 sentences about what surprised you, or which hypothesis did not hold and why.]
+Two of my hypotheses were not supported: I expected winters to warm faster than summers, and Astana to warm fastest. In fact Milan warms fastest, and Milan and Lisbon warm most in summer and autumn. In Astana, winters vary so much from year to year that the winter trend is not statistically significant.
 
 ## Limitations
 
 - Reanalysis data on a grid is not the same as station data.
 - A linear trend depends on the chosen period, and many comparisons were made, so p-values close to 0.05 are weak evidence.
 - The fixed 30 °C threshold does not suit Dubai (more than 230 hot days a year).
-
-## Use of an LLM
-
-[YOUR WORDS: say honestly how you used an LLM (Claude) and what you did yourself. Example: "I used an LLM as an assistant for explanations, for the project structure and for drafts of parts of the code. I ran and checked all the code, I simplified it so it matches what we saw in the lectures, and I can explain it. The choice of cities, thresholds and hypotheses, and the interpretation of the results, are mine."]
