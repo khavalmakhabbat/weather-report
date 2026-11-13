@@ -11,7 +11,6 @@ Daily maximum and minimum temperature and precipitation for 1991-2025, downloade
 
 ## Project structure
 
-## Project structure
 
 ```
 weather-report/
@@ -30,9 +29,7 @@ weather-report/
 ```
 
 ## Installation
-
-Requires Python 3.10 or newer.
-
+Developed with Python 3.13.
 ```bash
 git clone https://github.com/khavalmakhabbat/weather-report.git
 cd weather-report
