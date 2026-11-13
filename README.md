@@ -11,12 +11,15 @@ Daily maximum and minimum temperature and precipitation for 1991-2025, downloade
 
 ## Project structure
 
+## Project structure
+
 ```
 weather-report/
 ├── app.py                  # Streamlit dashboard
 ├── notebooks/
 │   └── 01_explore.ipynb    # step-by-step analysis, findings and conclusions
 ├── weather_report/         # the package with all the logic
+│   ├── __init__.py         # marks the folder as a package
 │   ├── data.py             # download, cache (CSV) and prepare the data
 │   ├── analysis.py         # yearly and seasonal statistics, trends
 │   └── plots.py            # functions that return matplotlib figures
