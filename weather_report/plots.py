@@ -2,7 +2,15 @@
 
 import matplotlib.pyplot as plt
 
-from weather_report.analysis import hot_days_per_year, temperature_anomalies
+from weather_report.analysis import (
+    annual_precipitation,
+    continentality,
+    dry_days_per_year,
+    frost_days_per_year,
+    heavy_rain_days_per_year,
+    hot_days_per_year,
+    temperature_anomalies,
+)
 
 
 def plot_anomalies(weather):
@@ -111,6 +119,138 @@ def plot_hot_days(weather, threshold):
     ax.set_xlabel("Year")
     ax.set_ylabel("Days per year")
     ax.set_title(f"Days with maximum temperature above {threshold} °C")
+    ax.legend()
+    plt.close(fig)
+    return fig
+
+
+def plot_frost_days(weather, threshold):
+    """
+    Plot the number of frost days per year for several cities.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+    threshold : float
+        Temperature in degrees Celsius below which a day counts as frost.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(frost_days_per_year(df, threshold), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Days per year")
+    ax.set_title(f"Days with minimum temperature below {threshold} °C")
+    ax.legend()
+    plt.close(fig)
+    return fig
+
+
+def plot_heavy_rain_days(weather, threshold):
+    """
+    Plot the number of heavy rain days per year for several cities.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+    threshold : float
+        Daily precipitation in millimetres from which a day counts as
+        heavy rain.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(heavy_rain_days_per_year(df, threshold), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Days per year")
+    ax.set_title(f"Days with at least {threshold} mm of precipitation")
+    ax.legend()
+    plt.close(fig)
+    return fig
+
+
+def plot_dry_days(weather, threshold):
+    """
+    Plot the number of dry days per year for several cities.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+    threshold : float
+        Daily precipitation in millimetres below which a day counts as dry.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(dry_days_per_year(df, threshold), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Days per year")
+    ax.set_title(f"Days with less than {threshold} mm of precipitation")
+    ax.legend()
+    plt.close(fig)
+    return fig
+
+
+def plot_annual_precipitation(weather):
+    """
+    Plot the total precipitation of each year for several cities.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(annual_precipitation(df), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Precipitation (mm)")
+    ax.set_title("Annual precipitation")
+    ax.legend()
+    plt.close(fig)
+    return fig
+
+
+def plot_continentality(weather):
+    """
+    Plot the yearly range between the warmest and the coldest month.
+
+    Parameters
+    ----------
+    weather : dict
+        Mapping from city name to its daily weather ``DataFrame``.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure with one line per city.
+    """
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for city, df in weather.items():
+        ax.plot(continentality(df), label=city)
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Warmest minus coldest month (°C)")
+    ax.set_title("Continentality")
     ax.legend()
     plt.close(fig)
     return fig
