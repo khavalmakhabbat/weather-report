@@ -16,6 +16,18 @@ from weather_report.plots import (
     plot_seasonal_warming,
 )
 
+ANALYSES = [
+    "Temperature anomalies",
+    "Anomalies of one city",
+    "Warming by season",
+    "Hot days",
+    "Frost days",
+    "Heavy rain days",
+    "Dry days",
+    "Annual precipitation",
+    "Continentality",
+]
+
 st.set_page_config(page_title="Climate dashboard", page_icon="🌡️", layout="wide")
 
 
@@ -28,7 +40,7 @@ def load_weather(city):
 st.title("🌡️ How has the climate changed since 1991?")
 st.write(
     "Daily weather of four cities from the Open-Meteo reanalysis archive, "
-    "1991-2025. Choose the cities in the sidebar."
+    "1991-2025. Choose the cities and the analysis in the sidebar."
 )
 
 # --- Sidebar ---
@@ -37,56 +49,58 @@ selected = st.sidebar.multiselect("Cities", list(CITIES), default=["Milan", "Ast
 if not selected:
     st.warning("Select at least one city in the sidebar.")
     st.stop()
-hot_threshold = st.sidebar.slider("Hot day threshold (°C)", 25, 40, 30)
-frost_threshold = st.sidebar.slider("Frost day threshold (°C)", -25, 5, 0)
-rain_threshold = st.sidebar.slider("Heavy rain threshold (mm)", 5, 60, 20)
-dry_threshold = st.sidebar.slider("Dry day threshold (mm)", 0.1, 5.0, 1.0, step=0.1)
+analysis = st.sidebar.selectbox("Analysis", ANALYSES)
+
 weather = {city: load_weather(city) for city in selected}
 summary = summarize_cities(weather)
 
-# --- Main page ---
-st.header("Temperature anomalies")
-st.write("Difference between each year and the 1991-2020 average of the same city.")
-st.pyplot(plot_anomalies(weather))
+# --- Main page: only the chosen analysis ---
+st.header(analysis)
 
-st.header("Anomalies of one city")
-st.write(
-    "Red bars are years warmer than the 1991-2020 average of the city, blue bars are colder years."
-)
-bars_city = st.selectbox("City", selected)
-st.pyplot(plot_anomaly_bars(weather[bars_city], bars_city))
+if analysis == "Temperature anomalies":
+    st.write("Difference between each year and the 1991-2020 average of the same city.")
+    st.pyplot(plot_anomalies(weather))
 
-st.header("Warming by season")
-st.write("Warming trend per decade for each season, from the summary table.")
-st.pyplot(plot_seasonal_warming(summary))
+elif analysis == "Anomalies of one city":
+    st.write(
+        "Red bars are years warmer than the 1991-2020 average, blue bars are colder."
+    )
+    bars_city = st.sidebar.selectbox("City", selected)
+    st.pyplot(plot_anomaly_bars(weather[bars_city], bars_city))
 
+elif analysis == "Warming by season":
+    st.write("Warming trend per decade for each season, from the summary table.")
+    st.pyplot(plot_seasonal_warming(summary))
 
-st.header("Hot days")
-st.write(
-    "Number of days per year with a maximum temperature above the hot threshold chosen in the sidebar."
-)
-st.pyplot(plot_hot_days(weather, hot_threshold))
+elif analysis == "Hot days":
+    st.write("Days per year with a maximum temperature above the chosen threshold.")
+    hot_threshold = st.sidebar.slider("Hot day threshold (°C)", 25, 40, 30)
+    st.pyplot(plot_hot_days(weather, hot_threshold))
 
-st.header("Frost days")
-st.write(
-    "Number of days per year with a minimum temperature below the frost threshold."
-)
-st.pyplot(plot_frost_days(weather, frost_threshold))
+elif analysis == "Frost days":
+    st.write("Days per year with a minimum temperature below the chosen threshold.")
+    frost_threshold = st.sidebar.slider("Frost day threshold (°C)", -25, 5, 0)
+    st.pyplot(plot_frost_days(weather, frost_threshold))
 
-st.header("Heavy rain days")
-st.write("Number of days per year with at least the chosen amount of precipitation.")
-st.pyplot(plot_heavy_rain_days(weather, rain_threshold))
-st.header("Dry days")
-st.write("Number of days per year with less precipitation than the chosen threshold.")
-st.pyplot(plot_dry_days(weather, dry_threshold))
+elif analysis == "Heavy rain days":
+    st.write("Days per year with at least the chosen amount of precipitation.")
+    rain_threshold = st.sidebar.slider("Heavy rain threshold (mm)", 5, 60, 20)
+    st.pyplot(plot_heavy_rain_days(weather, rain_threshold))
 
-st.header("Annual precipitation")
-st.write("Total precipitation of each year, in millimetres.")
-st.pyplot(plot_annual_precipitation(weather))
+elif analysis == "Dry days":
+    st.write("Days per year with less precipitation than the chosen threshold.")
+    dry_threshold = st.sidebar.slider("Dry day threshold (mm)", 0.1, 5.0, 1.0, step=0.1)
+    st.pyplot(plot_dry_days(weather, dry_threshold))
 
-st.header("Continentality")
-st.write("Mean temperature of the warmest month minus the coldest month of each year.")
-st.pyplot(plot_continentality(weather))
+elif analysis == "Annual precipitation":
+    st.write("Total precipitation of each year, in millimetres.")
+    st.pyplot(plot_annual_precipitation(weather))
+
+elif analysis == "Continentality":
+    st.write(
+        "Mean temperature of the warmest month minus the coldest month of each year."
+    )
+    st.pyplot(plot_continentality(weather))
 
 if st.sidebar.checkbox("Show summary table"):
     st.header("Summary table")
