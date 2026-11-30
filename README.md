@@ -11,8 +11,6 @@ Daily maximum and minimum temperature and precipitation for 1991-2025, downloade
 
 ## Project structure
 
-
-```
 ```text
 weather-report/
 ├── app.py                  # Streamlit dashboard
@@ -32,8 +30,6 @@ weather-report/
 │   └── summary.csv         # one row per city, one column per indicator
 └── requirements.txt        # project dependencies
 ```
-```
-
 ## Installation
 Developed with Python 3.13.
 ```bash
@@ -91,4 +87,3 @@ Two of my hypotheses were not supported: I expected winters to warm faster than 
 
 - Reanalysis data on a grid is not the same as station data.
 - A linear trend depends on the chosen period, and many comparisons were made, so p-values close to 0.05 are weak evidence.
-- The fixed 30 °C threshold does not suit Dubai (more than 230 hot days a year).
