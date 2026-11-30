@@ -13,19 +13,25 @@ Daily maximum and minimum temperature and precipitation for 1991-2025, downloade
 
 
 ```
+```text
 weather-report/
 ├── app.py                  # Streamlit dashboard
 ├── notebooks/
 │   └── 01_explore.ipynb    # step-by-step analysis, findings and conclusions
-├── weather_report/         # the package with all the logic
-│   ├── __init__.py         # marks the folder as a package
+├── weather_report/         # package containing the project logic
+│   ├── __init__.py         # marks the folder as a Python package
 │   ├── data.py             # download, cache (CSV) and prepare the data
 │   ├── analysis.py         # yearly and seasonal statistics, trends
 │   └── plots.py            # functions that return matplotlib figures
+├── data/                   # daily weather data for all four cities (CSV files)
+│   ├── milan.csv
+│   ├── astana.csv
+│   ├── lisbon.csv
+│   └── dubai.csv
 ├── results/
 │   └── summary.csv         # one row per city, one column per indicator
-├── data/                   # downloaded CSV files (not in the repository)
-└── requirements.txt
+└── requirements.txt        # project dependencies
+```
 ```
 
 ## Installation
